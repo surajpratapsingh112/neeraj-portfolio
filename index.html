@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neeraj Singh — Digital Services</title>
+<meta name="description" content="Websites, apps, AI integration, presentations, and creative content. Modern solutions with a personal touch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #0A0A0A;
+    --white: #FFFFFF;
+    --blue: #007AFF;
+    --purple: #5856D6;
+    --gray: #86868B;
+    --light: #F5F5F7;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--black);
+    background: var(--white);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    padding: 16px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 100;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+  .nav-logo { font-weight: 700; font-size: 20px; letter-spacing: -0.5px; }
+  .nav-logo span { background: linear-gradient(135deg, var(--blue), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { color: var(--black); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--blue); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 100px 24px 40px;
+  }
+  .hero .eyebrow {
+    color: var(--blue);
+    font-size: 14px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 800;
+    letter-spacing: -3px;
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+  .hero h1 .accent {
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero p {
+    font-size: 22px;
+    color: var(--gray);
+    max-width: 640px;
+    margin-bottom: 40px;
+    font-weight: 400;
+  }
+  .cta-group { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .btn {
+    padding: 14px 32px;
+    border-radius: 100px;
+    font-size: 15px; font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: inline-block;
+  }
+  .btn-primary { background: var(--black); color: var(--white); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .btn-secondary { background: var(--light); color: var(--black); }
+  .btn-secondary:hover { background: #e8e8ed; }
+
+  /* Sections */
+  section { padding: 100px 40px; max-width: 1200px; margin: 0 auto; }
+  .section-title { font-size: clamp(36px, 5vw, 56px); font-weight: 700; letter-spacing: -1.5px; margin-bottom: 16px; }
+  .section-subtitle { font-size: 20px; color: var(--gray); margin-bottom: 60px; max-width: 600px; }
+
+  /* Services grid */
+  .services { background: var(--light); max-width: 100%; padding: 100px 40px; }
+  .services-inner { max-width: 1200px; margin: 0 auto; }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .service-card {
+    background: var(--white);
+    padding: 40px 32px;
+    border-radius: 20px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .service-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0,0,0,0.08); }
+  .service-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    font-size: 24px;
+  }
+  .service-card h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .service-card p { color: var(--gray); font-size: 15px; line-height: 1.6; }
+
+  /* About */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+  .about-text h2 { margin-bottom: 24px; }
+  .about-text p { font-size: 17px; color: #333; margin-bottom: 16px; line-height: 1.7; }
+  .about-visual {
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 120px;
+    font-weight: 800;
+  }
+
+  /* Contact */
+  .contact { text-align: center; background: var(--black); color: var(--white); max-width: 100%; padding: 120px 40px; }
+  .contact h2 { color: var(--white); }
+  .contact .section-subtitle { color: #86868B; margin-left: auto; margin-right: auto; }
+  .contact-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-top: 40px; }
+  .contact-btn {
+    padding: 16px 32px;
+    background: rgba(255,255,255,0.1);
+    color: var(--white);
+    border-radius: 100px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .contact-btn:hover { background: rgba(255,255,255,0.2); }
+
+  footer { padding: 40px; text-align: center; color: var(--gray); font-size: 14px; background: var(--black); border-top: 1px solid rgba(255,255,255,0.1); }
+
+  @media (max-width: 768px) {
+    nav { padding: 12px 20px; }
+    .nav-links { display: none; }
+    section { padding: 60px 20px; }
+    .services { padding: 60px 20px; }
+    .about-grid { grid-template-columns: 1fr; }
+    .contact { padding: 80px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Neeraj<span>.</span></div>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">Digital Services</div>
+  <h1>Ideas into<br><span class="accent">digital reality.</span></h1>
+  <p>Websites, apps, AI integration, presentations, and creative content — crafted with modern tools and a personal touch.</p>
+  <div class="cta-group">
+    <a href="#services" class="btn btn-primary">Explore Services</a>
+    <a href="#contact" class="btn btn-secondary">Get in Touch</a>
+  </div>
+</section>
+
+<section id="services" class="services">
+  <div class="services-inner">
+    <h2 class="section-title">What I do.</h2>
+    <p class="section-subtitle">Full-stack digital services powered by AI and delivered with care.</p>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">🌐</div>
+        <h3>Website Development</h3>
+        <p>Modern, fast, mobile-friendly websites using React, Next.js, and WordPress.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">📱</div>
+        <h3>Mobile Apps</h3>
+        <p>Cross-platform apps with React Native and Flutter — from concept to store.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🤖</div>
+        <h3>AI & Automation</h3>
+        <p>Python scripts, workflow automation, ML integration for real business impact.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">📊</div>
+        <h3>Presentations</h3>
+        <p>Professional, story-driven PowerPoint decks that impress and convert.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">✍️</div>
+        <h3>Content Writing</h3>
+        <p>Blogs, scripts, and copy — in perfect Hindi and English.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🎨</div>
+        <h3>Logo & Branding</h3>
+        <p>Distinctive logos and brand kits that make your business memorable.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🎥</div>
+        <h3>Video Editing</h3>
+        <p>YouTube edits, Reels, explainer videos with AI-enhanced production.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🎙️</div>
+        <h3>Voice & Audio</h3>
+        <p>Hindi voice-overs, custom music, podcast production.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">📚</div>
+        <h3>Test Series Content</h3>
+        <p>MCQs and mock tests for competitive exams — created by an exam-cleared expert.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text">
+      <h2 class="section-title">Hi, I'm Neeraj.</h2>
+      <p>A tech enthusiast who believes the best digital work happens when modern tools meet careful craft.</p>
+      <p>I combine years of disciplined government service experience with a deep interest in emerging technology — from machine learning to hardware integration. Whether you need a polished website, a professional PPT that closes deals, or an app that saves you hours every week, I bring the same standard to every project: on-time, well-tested, and built to last.</p>
+      <p>Based in India. Available worldwide.</p>
+    </div>
+    <div class="about-visual">N</div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <h2 class="section-title">Let's build something.</h2>
+  <p class="section-subtitle">Have a project in mind? I'd love to hear about it.</p>
+  <div class="contact-links">
+    <a href="mailto:surajpratapsingh111@yahoo.co.in" class="contact-btn">📧 Email Me</a>
+    <a href="#" class="contact-btn">💼 Fiverr Profile</a>
+    <a href="#" class="contact-btn">🚀 Upwork Profile</a>
+  </div>
+</section>
+
+<footer>
+  © 2026 Neeraj Digital Services · Crafted with care
+</footer>
+
+</body>
+</html>
