@@ -25,6 +25,7 @@
     --pink: #ec4899;
     --cyan: #06b6d4;
     --amber: #f59e0b;
+    --green: #10b981;
   }
   html { scroll-behavior: smooth; }
   body {
@@ -34,36 +35,49 @@
     line-height: 1.5;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
-    cursor: none;
   }
-  a, button { cursor: none; }
-  @media (max-width: 768px) { body, a, button { cursor: auto; } }
+  @media (min-width: 769px) {
+    body, a, button, input, textarea { cursor: none; }
+  }
 
-  /* ========== Spotlight cursor ========== */
-  .cursor {
+  /* ========== Cursor smoke trail ========== */
+  .cursor-dot {
     position: fixed; top: 0; left: 0;
-    width: 20px; height: 20px;
+    width: 12px; height: 12px;
     border-radius: 50%;
     background: white;
-    mix-blend-mode: difference;
     pointer-events: none;
-    z-index: 9999;
+    z-index: 10000;
     transform: translate(-50%, -50%);
-    transition: width 0.2s, height 0.2s;
+    transition: width 0.25s, height 0.25s, background 0.25s;
+    box-shadow: 0 0 20px rgba(255,255,255,0.8), 0 0 40px rgba(139,92,246,0.6);
+    mix-blend-mode: normal;
   }
-  .cursor.hover { width: 60px; height: 60px; }
-  .spotlight {
-    position: fixed; top: 0; left: 0;
-    width: 600px; height: 600px;
+  .cursor-dot.hover {
+    width: 60px; height: 60px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.4);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 60px rgba(139,92,246,0.4);
+  }
+  .trail {
+    position: fixed;
+    width: 20px; height: 20px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(99,102,241,0.25) 0%, rgba(99,102,241,0.08) 25%, transparent 60%);
     pointer-events: none;
-    z-index: 1;
+    z-index: 9998;
     transform: translate(-50%, -50%);
-    transition: opacity 0.3s;
-    filter: blur(20px);
+    background: radial-gradient(circle, rgba(139,92,246,0.5), rgba(236,72,153,0.2) 60%, transparent);
+    animation: smoke 1.4s ease-out forwards;
+    filter: blur(4px);
+    will-change: transform, opacity;
   }
-  @media (max-width: 768px) { .cursor, .spotlight { display: none; } }
+  @keyframes smoke {
+    0%   { opacity: 0.9; transform: translate(-50%, -50%) scale(0.6); }
+    50%  { opacity: 0.5; transform: translate(-50%, calc(-50% - 15px)) scale(2.5); filter: blur(8px); }
+    100% { opacity: 0;   transform: translate(-50%, calc(-50% - 30px)) scale(4); filter: blur(20px); }
+  }
+  @media (max-width: 768px) { .cursor-dot, .trail { display: none; } }
 
   /* ========== Grain overlay ========== */
   .grain {
@@ -115,6 +129,14 @@
     66% { transform: translate(-80px, 60px) scale(0.9); }
   }
 
+  /* ========== Constellation canvas ========== */
+  #constellation {
+    position: absolute; inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
   /* ========== Layout ========== */
   .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 3; }
   section { position: relative; z-index: 3; }
@@ -154,6 +176,33 @@
     .nav-links { display: none; }
   }
 
+  /* ========== Live time badge ========== */
+  .live-badge {
+    position: fixed;
+    bottom: 24px; left: 24px;
+    z-index: 100;
+    background: rgba(18,18,26,0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--line-2);
+    border-radius: 100px;
+    padding: 8px 16px 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--fg-dim);
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    animation: fadeUp 1s 0.8s ease both;
+  }
+  .live-badge .beacon {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  @media (max-width: 640px) { .live-badge { font-size: 10px; padding: 6px 12px; } }
+
   /* ========== Hero ========== */
   .hero {
     min-height: 100vh;
@@ -173,23 +222,24 @@
     color: #a5b4fc;
     margin-bottom: 28px;
     animation: fadeUp 0.8s ease both;
+    position: relative; z-index: 3;
   }
   .hero-badge .dot {
     width: 8px; height: 8px;
     border-radius: 50%;
-    background: #10b981;
-    box-shadow: 0 0 12px #10b981;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
     animation: pulse 2s ease-in-out infinite;
   }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
   .hero h1 {
     font-size: clamp(48px, 9vw, 128px);
     font-weight: 800;
     letter-spacing: -0.04em;
-    line-height: 0.95;
+    line-height: 1.05;
     margin-bottom: 32px;
     animation: fadeUp 1s 0.1s ease both;
+    position: relative; z-index: 3;
   }
   .hero h1 .grad {
     background: linear-gradient(90deg, var(--indigo) 0%, var(--pink) 50%, var(--amber) 100%);
@@ -197,6 +247,7 @@
     -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     animation: shine 5s linear infinite;
     display: inline-block;
+    padding: 0 0.02em 0.15em;
   }
   @keyframes shine { to { background-position: -200% 0; } }
   .hero .sub {
@@ -206,8 +257,9 @@
     margin-bottom: 44px;
     font-weight: 400;
     animation: fadeUp 1s 0.2s ease both;
+    position: relative; z-index: 3;
   }
-  .cta-group { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; animation: fadeUp 1s 0.3s ease both; }
+  .cta-group { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; animation: fadeUp 1s 0.3s ease both; position: relative; z-index: 3; }
   .btn {
     position: relative;
     padding: 15px 28px;
@@ -228,17 +280,11 @@
     z-index: -1;
   }
   .btn:hover::before { opacity: 1; }
-  .btn-primary {
-    background: white; color: var(--bg);
-  }
+  .btn-primary { background: white; color: var(--bg); }
   .btn-primary:hover { color: white; }
   .btn-primary .arrow { transition: transform 0.3s; }
   .btn-primary:hover .arrow { transform: translateX(4px); }
-  .btn-ghost {
-    background: transparent;
-    color: var(--fg);
-    border: 1px solid var(--line-2);
-  }
+  .btn-ghost { background: transparent; color: var(--fg); border: 1px solid var(--line-2); }
   .btn-ghost:hover { background: rgba(255,255,255,0.06); }
 
   @keyframes fadeUp {
@@ -252,6 +298,7 @@
     margin-top: 80px;
     flex-wrap: wrap;
     animation: fadeUp 1s 0.4s ease both;
+    position: relative; z-index: 3;
   }
   .stat { text-align: center; }
   .stat .num {
@@ -274,6 +321,7 @@
     background: rgba(0,0,0,0.3);
     overflow: hidden;
     mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+    position: relative; z-index: 3;
   }
   .marquee-track {
     display: flex; gap: 60px;
@@ -287,14 +335,8 @@
     display: flex; align-items: center; gap: 12px;
     white-space: nowrap;
   }
-  .marquee-item::after {
-    content: '✦';
-    color: var(--indigo);
-    font-size: 12px;
-  }
-  @keyframes scroll {
-    to { transform: translateX(-50%); }
-  }
+  .marquee-item::after { content: '✦'; color: var(--indigo); font-size: 12px; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
 
   /* ========== Sections generic ========== */
   section.padded { padding: 120px 0; }
@@ -315,17 +357,16 @@
     font-size: clamp(36px, 5vw, 64px);
     font-weight: 800;
     letter-spacing: -0.03em;
-    line-height: 1.05;
+    line-height: 1.1;
     margin-bottom: 16px;
   }
   h2.section-title .grad {
     background: linear-gradient(90deg, var(--indigo), var(--pink));
     -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    padding: 0 0.02em 0.1em;
+    display: inline-block;
   }
-  .section-sub {
-    font-size: 18px;
-    color: var(--fg-dim);
-  }
+  .section-sub { font-size: 18px; color: var(--fg-dim); }
 
   /* ========== Bento Grid (Services) ========== */
   .bento {
@@ -353,13 +394,8 @@
   }
   .bento-card:hover::before { opacity: 1; }
   .bento-card:hover { border-color: var(--line-2); transform: translateY(-4px); }
-  .bento-card h3 {
-    font-size: 22px; font-weight: 700;
-    margin-bottom: 8px; letter-spacing: -0.3px;
-  }
-  .bento-card p {
-    color: var(--fg-dim); font-size: 14px; line-height: 1.6;
-  }
+  .bento-card h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.3px; }
+  .bento-card p { color: var(--fg-dim); font-size: 14px; line-height: 1.6; }
   .bento-icon {
     width: 44px; height: 44px;
     border-radius: 12px;
@@ -369,20 +405,13 @@
     background: linear-gradient(135deg, var(--indigo), var(--violet));
     box-shadow: 0 8px 24px rgba(99,102,241,0.3);
   }
-
   .card-large { grid-column: span 2; grid-row: span 2; background: linear-gradient(135deg, #1a1a24, #12121a); }
   .card-wide { grid-column: span 2; }
   .card-tall { grid-row: span 2; }
   .card-med { grid-column: span 1; }
-
   .card-large h3 { font-size: 32px; margin-bottom: 12px; }
   .card-large p { font-size: 16px; margin-bottom: 20px; }
-  .card-large .visual {
-    margin-top: 24px;
-    display: flex; align-items: center; justify-content: center;
-    height: 140px;
-    position: relative;
-  }
+  .card-large .visual { margin-top: 24px; display: flex; align-items: center; justify-content: center; height: 140px; position: relative; }
   .code-block {
     background: #05050a;
     border: 1px solid var(--line);
@@ -398,7 +427,6 @@
   .code-block .s { color: #34d399; }
   .code-block .c { color: #64748b; }
   .code-block .n { color: #f472b6; }
-
   @media (max-width: 900px) {
     .bento { grid-template-columns: repeat(2, 1fr); }
     .card-large { grid-column: span 2; grid-row: auto; }
@@ -454,10 +482,7 @@
     color: var(--fg-dim);
     border-radius: 100px;
   }
-
-  @media (max-width: 800px) {
-    .work-grid { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 800px) { .work-grid { grid-template-columns: 1fr; } }
 
   /* ========== About ========== */
   .about-grid {
@@ -468,12 +493,7 @@
   }
   .about-text h2 { text-align: left; margin-bottom: 24px; }
   .about-text .eyebrow { display: inline-block; }
-  .about-text p {
-    font-size: 17px;
-    color: var(--fg-dim);
-    margin-bottom: 16px;
-    line-height: 1.7;
-  }
+  .about-text p { font-size: 17px; color: var(--fg-dim); margin-bottom: 16px; line-height: 1.7; }
   .avatar-panel {
     aspect-ratio: 1;
     max-width: 420px;
@@ -515,46 +535,107 @@
     font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
     color: var(--fg-mute);
   }
-
-  @media (max-width: 800px) {
-    .about-grid { grid-template-columns: 1fr; gap: 40px; }
-    .about-text h2 { text-align: center; }
-  }
+  @media (max-width: 800px) { .about-grid { grid-template-columns: 1fr; gap: 40px; } .about-text h2 { text-align: center; } }
 
   /* ========== Contact ========== */
-  .contact-panel {
-    text-align: center;
-    padding: 80px 40px;
+  .contact-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 40px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .contact-wrap { grid-template-columns: 1fr; } }
+
+  .contact-info {
+    padding: 40px 36px;
     background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(236,72,153,0.1));
     border: 1px solid var(--line-2);
     border-radius: 32px;
     position: relative;
     overflow: hidden;
   }
-  .contact-panel::before {
+  .contact-info::before {
     content: '';
     position: absolute; inset: 0;
-    background: radial-gradient(600px circle at 50% 50%, rgba(99,102,241,0.15), transparent 60%);
+    background: radial-gradient(400px circle at 30% 30%, rgba(99,102,241,0.15), transparent 60%);
     pointer-events: none;
   }
-  .contact-panel h2 { margin-bottom: 16px; }
-  .contact-panel p { color: var(--fg-dim); font-size: 18px; margin-bottom: 32px; max-width: 500px; margin-left: auto; margin-right: auto; }
-  .contact-links {
-    display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
-    position: relative; z-index: 1;
-  }
+  .contact-info h2 { text-align: left; margin-bottom: 16px; font-size: clamp(32px, 4vw, 48px); }
+  .contact-info p { color: var(--fg-dim); font-size: 16px; margin-bottom: 28px; }
+  .contact-links { display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 1; }
   .contact-btn {
-    padding: 14px 24px;
+    padding: 14px 20px;
     background: rgba(255,255,255,0.06);
     border: 1px solid var(--line-2);
     color: var(--fg);
-    border-radius: 100px;
+    border-radius: 16px;
     text-decoration: none;
     font-weight: 500; font-size: 14px;
-    display: inline-flex; align-items: center; gap: 8px;
+    display: inline-flex; align-items: center; gap: 12px;
     transition: all 0.3s;
   }
-  .contact-btn:hover { background: white; color: var(--bg); border-color: white; }
+  .contact-btn:hover { background: white; color: var(--bg); border-color: white; transform: translateX(4px); }
+  .contact-btn .ico { font-size: 18px; }
+
+  /* Form */
+  .cform {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 32px;
+    padding: 40px;
+    display: grid;
+    gap: 16px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+  .cform label {
+    font-size: 12px; font-weight: 600;
+    color: var(--fg-mute);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    margin-bottom: 6px; display: block;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .cform input, .cform textarea {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--fg);
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .cform input:focus, .cform textarea:focus {
+    outline: none;
+    border-color: var(--indigo);
+    background: rgba(99,102,241,0.05);
+  }
+  .cform textarea { resize: vertical; min-height: 120px; }
+  .cform button {
+    padding: 16px 24px;
+    background: linear-gradient(90deg, var(--indigo), var(--pink));
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: inherit;
+    font-size: 15px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform 0.2s, box-shadow 0.3s;
+    background-size: 200% 100%;
+    background-position: 0% 0;
+  }
+  .cform button:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(99,102,241,0.4); background-position: 100% 0; }
+  .cform button.sending { opacity: 0.7; pointer-events: none; }
+  .form-status {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    display: none;
+  }
+  .form-status.ok { display: block; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+  .form-status.err { display: block; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+  .honey { position: absolute; left: -9999px; }
 
   /* ========== Footer ========== */
   footer {
@@ -568,15 +649,8 @@
   footer .mono { font-family: 'JetBrains Mono', monospace; }
 
   /* ========== Scroll reveal ========== */
-  .reveal {
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .reveal.in {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
 
   /* Scroll progress */
   .progress {
@@ -590,19 +664,18 @@
 
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
+    .trail { display: none !important; }
   }
 </style>
 </head>
 <body>
 
 <!-- Background layers -->
-<div class="aurora">
-  <div class="blob-3"></div>
-</div>
+<div class="aurora"><div class="blob-3"></div></div>
 <div class="grain"></div>
-<div class="spotlight" id="spotlight"></div>
-<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursor"></div>
 <div class="progress" id="progress"></div>
+<div class="live-badge"><span class="beacon"></span><span id="liveTime">--:-- India</span></div>
 
 <!-- Nav -->
 <nav>
@@ -617,6 +690,7 @@
 
 <!-- Hero -->
 <section class="hero">
+  <canvas id="constellation"></canvas>
   <div class="hero-badge"><span class="dot"></span>Available for projects</div>
   <h1>Ideas into<br><span class="grad">digital reality.</span></h1>
   <p class="sub">Full-stack developer & designer crafting modern websites, apps, and presentations with Next.js, React, and AI-powered workflows.</p>
@@ -624,47 +698,18 @@
     <a href="#work" class="btn btn-primary" data-hover>See my work <span class="arrow">→</span></a>
     <a href="#contact" class="btn btn-ghost" data-hover>Start a project</a>
   </div>
-
   <div class="stats">
-    <div class="stat">
-      <div class="num" data-count="17">0</div>
-      <div class="label">Projects shipped</div>
-    </div>
-    <div class="stat">
-      <div class="num" data-count="7">0</div>
-      <div class="label">Live on Vercel</div>
-    </div>
-    <div class="stat">
-      <div class="num">100<span style="font-size: 24px;">%</span></div>
-      <div class="label">Client focus</div>
-    </div>
+    <div class="stat"><div class="num" data-count="17">0</div><div class="label">Projects shipped</div></div>
+    <div class="stat"><div class="num" data-count="7">0</div><div class="label">Live on Vercel</div></div>
+    <div class="stat"><div class="num">100<span style="font-size: 24px;">%</span></div><div class="label">Client focus</div></div>
   </div>
 </section>
 
 <!-- Marquee -->
 <div class="marquee">
-  <div class="marquee-track">
-    <span class="marquee-item">Next.js</span>
-    <span class="marquee-item">React</span>
-    <span class="marquee-item">TypeScript</span>
-    <span class="marquee-item">Tailwind</span>
-    <span class="marquee-item">Prisma</span>
-    <span class="marquee-item">MongoDB</span>
-    <span class="marquee-item">Node.js</span>
-    <span class="marquee-item">Python</span>
-    <span class="marquee-item">PostgreSQL</span>
-    <span class="marquee-item">Vercel</span>
-    <!-- Duplicate for seamless loop -->
-    <span class="marquee-item">Next.js</span>
-    <span class="marquee-item">React</span>
-    <span class="marquee-item">TypeScript</span>
-    <span class="marquee-item">Tailwind</span>
-    <span class="marquee-item">Prisma</span>
-    <span class="marquee-item">MongoDB</span>
-    <span class="marquee-item">Node.js</span>
-    <span class="marquee-item">Python</span>
-    <span class="marquee-item">PostgreSQL</span>
-    <span class="marquee-item">Vercel</span>
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item">Next.js</span><span class="marquee-item">React</span><span class="marquee-item">TypeScript</span><span class="marquee-item">Tailwind</span><span class="marquee-item">Prisma</span><span class="marquee-item">MongoDB</span><span class="marquee-item">Node.js</span><span class="marquee-item">Python</span><span class="marquee-item">PostgreSQL</span><span class="marquee-item">Vercel</span>
+    <span class="marquee-item">Next.js</span><span class="marquee-item">React</span><span class="marquee-item">TypeScript</span><span class="marquee-item">Tailwind</span><span class="marquee-item">Prisma</span><span class="marquee-item">MongoDB</span><span class="marquee-item">Node.js</span><span class="marquee-item">Python</span><span class="marquee-item">PostgreSQL</span><span class="marquee-item">Vercel</span>
   </div>
 </div>
 
@@ -676,12 +721,11 @@
       <h2 class="section-title">What I <span class="grad">craft.</span></h2>
       <p class="section-sub">A curated set of services — full-stack development, design, and content — delivered with modern tools and personal care.</p>
     </div>
-
     <div class="bento reveal">
-      <div class="bento-card card-large" data-tilt>
+      <div class="bento-card card-large">
         <div class="bento-icon">⚡</div>
         <h3>Full-stack web apps</h3>
-        <p>Modern web apps with Next.js, React, TypeScript, and a real database. Auth, admin panels, integrations — the whole stack, from concept to production deployment.</p>
+        <p>Modern web apps with Next.js, React, TypeScript, and a real database. Auth, admin panels, integrations — the whole stack, from concept to production.</p>
         <div class="visual">
           <div class="code-block">
 <span class="c">// app/api/leads/route.ts</span>
@@ -692,42 +736,12 @@
 }</div>
         </div>
       </div>
-
-      <div class="bento-card card-med" data-tilt>
-        <div class="bento-icon">🌐</div>
-        <h3>Landing pages</h3>
-        <p>Fast, converting landing pages with Next.js + Tailwind. Live in days.</p>
-      </div>
-
-      <div class="bento-card card-med" data-tilt>
-        <div class="bento-icon">📊</div>
-        <h3>Presentations</h3>
-        <p>Investor decks and business PPTs that tell a story and close deals.</p>
-      </div>
-
-      <div class="bento-card card-wide" data-tilt>
-        <div class="bento-icon">🎨</div>
-        <h3>Design & branding</h3>
-        <p>Logos, brand kits, social graphics — a coherent visual identity that scales across every touchpoint of your business.</p>
-      </div>
-
-      <div class="bento-card card-med" data-tilt>
-        <div class="bento-icon">🤖</div>
-        <h3>Automation</h3>
-        <p>Python scripts and workflows that save hours every week.</p>
-      </div>
-
-      <div class="bento-card card-med" data-tilt>
-        <div class="bento-icon">✍️</div>
-        <h3>Content</h3>
-        <p>Native Hindi & English copy — blogs, scripts, product content.</p>
-      </div>
-
-      <div class="bento-card card-wide" data-tilt>
-        <div class="bento-icon">🎥</div>
-        <h3>Video & voice</h3>
-        <p>AI-powered video editing, YouTube shorts, explainer videos, and Hindi voice-overs — production-ready for social and paid campaigns.</p>
-      </div>
+      <div class="bento-card card-med"><div class="bento-icon">🌐</div><h3>Landing pages</h3><p>Fast, converting landing pages with Next.js + Tailwind. Live in days.</p></div>
+      <div class="bento-card card-med"><div class="bento-icon">📊</div><h3>Presentations</h3><p>Investor decks and business PPTs that tell a story and close deals.</p></div>
+      <div class="bento-card card-wide"><div class="bento-icon">🎨</div><h3>Design & branding</h3><p>Logos, brand kits, social graphics — a coherent visual identity that scales across every touchpoint of your business.</p></div>
+      <div class="bento-card card-med"><div class="bento-icon">🤖</div><h3>Automation</h3><p>Python scripts and workflows that save hours every week.</p></div>
+      <div class="bento-card card-med"><div class="bento-icon">✍️</div><h3>Content</h3><p>Native Hindi & English copy — blogs, scripts, product content.</p></div>
+      <div class="bento-card card-wide"><div class="bento-icon">🎥</div><h3>Video & voice</h3><p>AI-powered video editing, YouTube shorts, explainer videos, and Hindi voice-overs — production-ready for social and paid campaigns.</p></div>
     </div>
   </div>
 </section>
@@ -740,7 +754,6 @@
       <h2 class="section-title">Shipped, <span class="grad">not sketched.</span></h2>
       <p class="section-sub">Real projects that live on the internet — from enterprise portals to consumer apps.</p>
     </div>
-
     <div class="work-grid reveal">
 
       <div class="work-card" data-tilt-3d>
@@ -748,14 +761,11 @@
           <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
             <rect x="20" y="20" width="280" height="160" rx="10" fill="rgba(255,255,255,0.1)"/>
             <rect x="20" y="20" width="280" height="30" rx="10" fill="rgba(255,255,255,0.15)"/>
-            <circle cx="35" cy="35" r="4" fill="#ff6b6b"/>
-            <circle cx="50" cy="35" r="4" fill="#ffd93d"/>
-            <circle cx="65" cy="35" r="4" fill="#6bcf7f"/>
+            <circle cx="35" cy="35" r="4" fill="#ff6b6b"/><circle cx="50" cy="35" r="4" fill="#ffd93d"/><circle cx="65" cy="35" r="4" fill="#6bcf7f"/>
             <rect x="35" y="65" width="80" height="105" rx="6" fill="rgba(255,255,255,0.12)"/>
             <rect x="45" y="80" width="60" height="6" rx="3" fill="rgba(255,255,255,0.6)"/>
             <rect x="45" y="95" width="45" height="4" rx="2" fill="rgba(255,255,255,0.3)"/>
             <rect x="45" y="107" width="55" height="4" rx="2" fill="rgba(255,255,255,0.3)"/>
-            <rect x="45" y="119" width="40" height="4" rx="2" fill="rgba(255,255,255,0.3)"/>
             <rect x="45" y="140" width="60" height="20" rx="4" fill="rgba(255,255,255,0.25)"/>
             <rect x="130" y="65" width="155" height="45" rx="6" fill="rgba(255,255,255,0.12)"/>
             <rect x="140" y="78" width="60" height="6" rx="3" fill="rgba(255,255,255,0.6)"/>
@@ -770,12 +780,7 @@
           <div class="work-tag">Enterprise Portal</div>
           <h3>Management Dashboard</h3>
           <p>Full-featured admin portal with auth, user management, scheduling and reporting. In production for a large organization.</p>
-          <div class="stack">
-            <span class="stack-pill">Next.js</span>
-            <span class="stack-pill">Prisma</span>
-            <span class="stack-pill">PostgreSQL</span>
-            <span class="stack-pill">Auth</span>
-          </div>
+          <div class="stack"><span class="stack-pill">Next.js</span><span class="stack-pill">Prisma</span><span class="stack-pill">PostgreSQL</span><span class="stack-pill">Auth</span></div>
         </div>
       </div>
 
@@ -789,7 +794,6 @@
             <rect x="20" y="50" width="280" height="80" rx="6" fill="rgba(0,0,0,0.3)"/>
             <text x="30" y="80" fill="white" font-size="18" font-weight="800" font-family="Inter">Featured</text>
             <rect x="30" y="90" width="120" height="4" rx="2" fill="rgba(255,255,255,0.4)"/>
-            <rect x="30" y="102" width="80" height="4" rx="2" fill="rgba(255,255,255,0.4)"/>
             <rect x="30" y="115" width="45" height="12" rx="2" fill="white"/>
             <text x="42" y="124" fill="black" font-size="8" font-weight="700" font-family="Inter">▶ PLAY</text>
             <rect x="20" y="145" width="55" height="40" rx="4" fill="rgba(0,0,0,0.4)"/>
@@ -803,11 +807,7 @@
           <div class="work-tag">Consumer App</div>
           <h3>Streaming Platform</h3>
           <p>Netflix-inspired UI with responsive grid, category browsing, and modern React patterns.</p>
-          <div class="stack">
-            <span class="stack-pill">React</span>
-            <span class="stack-pill">Next.js</span>
-            <span class="stack-pill">Tailwind</span>
-          </div>
+          <div class="stack"><span class="stack-pill">React</span><span class="stack-pill">Next.js</span><span class="stack-pill">Tailwind</span></div>
         </div>
       </div>
 
@@ -821,8 +821,6 @@
             <rect x="42" y="80" width="40" height="2" rx="1" fill="#94a3b8"/>
             <rect x="42" y="86" width="45" height="2" rx="1" fill="#94a3b8"/>
             <rect x="42" y="92" width="38" height="2" rx="1" fill="#94a3b8"/>
-            <rect x="42" y="102" width="45" height="2" rx="1" fill="#94a3b8"/>
-            <rect x="42" y="108" width="35" height="2" rx="1" fill="#94a3b8"/>
             <rect x="42" y="140" width="30" height="15" rx="3" fill="#fbbf24"/>
             <rect x="110" y="35" width="175" height="30" rx="4" fill="rgba(255,255,255,0.2)"/>
             <text x="120" y="55" fill="white" font-size="11" font-weight="600" font-family="Inter">Search · Zoom · Annotate</text>
@@ -830,7 +828,6 @@
             <rect x="120" y="90" width="80" height="6" rx="2" fill="rgba(255,255,255,0.6)"/>
             <rect x="120" y="105" width="150" height="3" rx="1" fill="rgba(255,255,255,0.35)"/>
             <rect x="120" y="115" width="140" height="3" rx="1" fill="rgba(255,255,255,0.35)"/>
-            <rect x="120" y="125" width="130" height="3" rx="1" fill="rgba(255,255,255,0.35)"/>
             <rect x="120" y="140" width="50" height="15" rx="3" fill="#fbbf24"/>
           </svg>
         </div>
@@ -838,11 +835,7 @@
           <div class="work-tag">Web App</div>
           <h3>PDF Reader Pro</h3>
           <p>Feature-rich PDF viewer with annotations, zoom, and page navigation. Fast client-side rendering.</p>
-          <div class="stack">
-            <span class="stack-pill">TypeScript</span>
-            <span class="stack-pill">Next.js</span>
-            <span class="stack-pill">PDF.js</span>
-          </div>
+          <div class="stack"><span class="stack-pill">TypeScript</span><span class="stack-pill">Next.js</span><span class="stack-pill">PDF.js</span></div>
         </div>
       </div>
 
@@ -863,12 +856,8 @@
         <div class="work-body">
           <div class="work-tag">Personal Brand</div>
           <h3>This Portfolio</h3>
-          <p>The one you're looking at. Hand-crafted with modern CSS, custom cursor, aurora gradients, bento grids.</p>
-          <div class="stack">
-            <span class="stack-pill">HTML</span>
-            <span class="stack-pill">CSS</span>
-            <span class="stack-pill">Vanilla JS</span>
-          </div>
+          <p>The one you're looking at. Hand-crafted with modern CSS — smoke trail cursor, aurora, constellation, bento grids.</p>
+          <div class="stack"><span class="stack-pill">HTML</span><span class="stack-pill">CSS</span><span class="stack-pill">Canvas</span></div>
         </div>
       </div>
 
@@ -901,15 +890,53 @@
 <!-- Contact -->
 <section id="contact" class="padded">
   <div class="wrap">
-    <div class="contact-panel reveal">
-      <div class="eyebrow">Get in touch</div>
+    <div class="section-head reveal">
+      <div class="eyebrow">Contact</div>
       <h2 class="section-title">Let's build <span class="grad">something.</span></h2>
-      <p>Have a project in mind? I reply within a day. Pitch decks, landing pages, custom web apps — I love a good brief.</p>
-      <div class="contact-links">
-        <a href="mailto:surajpratapsingh111@yahoo.co.in" class="contact-btn" data-hover>📧 Email me</a>
-        <a href="https://www.fiverr.com/neerajdigital11" target="_blank" rel="noopener" class="contact-btn" data-hover>💼 Fiverr</a>
-        <a href="https://github.com/surajpratapsingh112" target="_blank" rel="noopener" class="contact-btn" data-hover>🐙 GitHub</a>
+      <p class="section-sub">Have a project in mind? I reply within a day. Pitch decks, landing pages, custom web apps — I love a good brief.</p>
+    </div>
+
+    <div class="contact-wrap reveal">
+
+      <div class="contact-info">
+        <h2>Reach out<br>directly.</h2>
+        <p>Prefer a quick chat? Ping me on any of these — I'm most active on email and WhatsApp.</p>
+        <div class="contact-links">
+          <a href="mailto:surajpratapsingh111@yahoo.co.in" class="contact-btn" data-hover><span class="ico">📧</span>surajpratapsingh111@yahoo.co.in</a>
+          <a href="https://www.fiverr.com/neerajdigital11" target="_blank" rel="noopener" class="contact-btn" data-hover><span class="ico">💼</span>fiverr.com/neerajdigital11</a>
+          <a href="https://github.com/surajpratapsingh112" target="_blank" rel="noopener" class="contact-btn" data-hover><span class="ico">🐙</span>github.com/surajpratapsingh112</a>
+        </div>
       </div>
+
+      <form class="cform" id="contactForm" action="https://formsubmit.co/surajpratapsingh111@yahoo.co.in" method="POST">
+        <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_subject" value="🚀 New enquiry from your portfolio">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_next" value="https://neeraj-portfolio-omega.vercel.app/?sent=1">
+
+        <div class="form-row">
+          <div>
+            <label>Your name</label>
+            <input type="text" name="name" placeholder="Ada Lovelace" required data-hover>
+          </div>
+          <div>
+            <label>Your email</label>
+            <input type="email" name="email" placeholder="you@example.com" required data-hover>
+          </div>
+        </div>
+        <div>
+          <label>Project type</label>
+          <input type="text" name="project_type" placeholder="Landing page, admin dashboard, PPT deck..." data-hover>
+        </div>
+        <div>
+          <label>Tell me about it</label>
+          <textarea name="message" placeholder="Timeline, budget, links to any references..." required data-hover></textarea>
+        </div>
+        <button type="submit" data-hover>Send message <span>→</span></button>
+        <div class="form-status" id="formStatus"></div>
+      </form>
+
     </div>
   </div>
 </section>
@@ -919,18 +946,31 @@
 </footer>
 
 <script>
-  // Cursor + spotlight
+  // ===== Smoke trail cursor =====
   const cursor = document.getElementById('cursor');
-  const spotlight = document.getElementById('spotlight');
   let mx = 0, my = 0, cx = 0, cy = 0;
+  let lastTrailTime = 0;
+
   window.addEventListener('mousemove', e => {
     mx = e.clientX; my = e.clientY;
-    spotlight.style.left = mx + 'px';
-    spotlight.style.top = my + 'px';
+    // Spawn trail particle (throttled)
+    const now = performance.now();
+    if (now - lastTrailTime > 40) {
+      lastTrailTime = now;
+      const t = document.createElement('div');
+      t.className = 'trail';
+      t.style.left = mx + 'px';
+      t.style.top = my + 'px';
+      // Randomize color slightly
+      const hue = 240 + Math.random() * 80;
+      t.style.background = `radial-gradient(circle, hsla(${hue}, 80%, 70%, 0.5), hsla(${hue+20}, 80%, 60%, 0.2) 60%, transparent)`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 1400);
+    }
   });
   function raf() {
-    cx += (mx - cx) * 0.2;
-    cy += (my - cy) * 0.2;
+    cx += (mx - cx) * 0.25;
+    cy += (my - cy) * 0.25;
     cursor.style.left = cx + 'px';
     cursor.style.top = cy + 'px';
     requestAnimationFrame(raf);
@@ -941,7 +981,84 @@
     el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
   });
 
-  // Bento hover glow tracking
+  // ===== Constellation canvas in hero =====
+  const canvas = document.getElementById('constellation');
+  const ctx = canvas.getContext('2d');
+  let dots = [];
+  let heroMx = null, heroMy = null;
+
+  function resize() {
+    const hero = canvas.parentElement;
+    canvas.width = hero.offsetWidth;
+    canvas.height = hero.offsetHeight;
+    // seed dots
+    dots = [];
+    const count = Math.floor((canvas.width * canvas.height) / 18000);
+    for (let i = 0; i < count; i++) {
+      dots.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        r: Math.random() * 1.5 + 0.5
+      });
+    }
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  canvas.parentElement.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    heroMx = e.clientX - r.left;
+    heroMy = e.clientY - r.top;
+  });
+  canvas.parentElement.addEventListener('mouseleave', () => { heroMx = null; heroMy = null; });
+
+  function drawConstellation() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Move + draw dots
+    for (const d of dots) {
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > canvas.width) d.vx *= -1;
+      if (d.y < 0 || d.y > canvas.height) d.vy *= -1;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(165, 180, 252, 0.5)';
+      ctx.fill();
+    }
+    // Draw lines between close dots
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i + 1; j < dots.length; j++) {
+        const a = dots[i], b = dots[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(139, 92, 246, ${(1 - dist / 120) * 0.15})`;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+      // Cursor connection (stronger)
+      if (heroMx !== null) {
+        const dx = dots[i].x - heroMx, dy = dots[i].y - heroMy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 180) {
+          ctx.beginPath();
+          ctx.moveTo(dots[i].x, dots[i].y);
+          ctx.lineTo(heroMx, heroMy);
+          ctx.strokeStyle = `rgba(236, 72, 153, ${(1 - dist / 180) * 0.5})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(drawConstellation);
+  }
+  drawConstellation();
+
+  // ===== Bento hover glow tracking =====
   document.querySelectorAll('.bento-card').forEach(card => {
     card.addEventListener('mousemove', e => {
       const r = card.getBoundingClientRect();
@@ -950,7 +1067,7 @@
     });
   });
 
-  // 3D tilt on work cards
+  // ===== 3D tilt on work cards =====
   document.querySelectorAll('[data-tilt-3d]').forEach(card => {
     card.addEventListener('mousemove', e => {
       const r = card.getBoundingClientRect();
@@ -958,18 +1075,16 @@
       const y = (e.clientY - r.top) / r.height - 0.5;
       card.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateZ(0)`;
     });
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = '';
-    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
   });
 
-  // Scroll reveal
+  // ===== Scroll reveal =====
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
   }, { threshold: 0.1 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-  // Number counter
+  // ===== Number counter =====
   const counterIO = new IntersectionObserver(entries => {
     entries.forEach(e => {
       if (!e.isIntersecting) return;
@@ -987,12 +1102,62 @@
   }, { threshold: 0.5 });
   document.querySelectorAll('[data-count]').forEach(el => counterIO.observe(el));
 
-  // Scroll progress
+  // ===== Scroll progress =====
   const progress = document.getElementById('progress');
   window.addEventListener('scroll', () => {
     const h = document.documentElement.scrollHeight - window.innerHeight;
     progress.style.width = (window.scrollY / h * 100) + '%';
   });
+
+  // ===== Live India time =====
+  function updateTime() {
+    const now = new Date();
+    // IST = UTC + 5:30
+    const ist = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + (5.5 * 3600000));
+    const h = String(ist.getHours()).padStart(2, '0');
+    const m = String(ist.getMinutes()).padStart(2, '0');
+    document.getElementById('liveTime').textContent = `${h}:${m} India`;
+  }
+  updateTime();
+  setInterval(updateTime, 30000);
+
+  // ===== Form submission with AJAX =====
+  const form = document.getElementById('contactForm');
+  const status = document.getElementById('formStatus');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = form.querySelector('button');
+    btn.classList.add('sending');
+    btn.textContent = 'Sending...';
+    status.className = 'form-status';
+    status.textContent = '';
+    try {
+      const data = new FormData(form);
+      const res = await fetch(form.action, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } });
+      if (res.ok) {
+        status.className = 'form-status ok';
+        status.textContent = '✓ Message sent! I will reply within a day.';
+        form.reset();
+      } else {
+        throw new Error('bad response');
+      }
+    } catch {
+      status.className = 'form-status err';
+      status.textContent = '× Something went wrong. Please email me directly: surajpratapsingh111@yahoo.co.in';
+    } finally {
+      btn.classList.remove('sending');
+      btn.innerHTML = 'Send message <span>→</span>';
+    }
+  });
+
+  // Show thank-you if redirected from FormSubmit
+  if (new URLSearchParams(location.search).get('sent') === '1') {
+    setTimeout(() => {
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+      status.className = 'form-status ok';
+      status.textContent = '✓ Thanks! Your message is on its way. I will reply within a day.';
+    }, 500);
+  }
 </script>
 
 </body>
